@@ -190,7 +190,15 @@
   /* ───────── 업무 ───────── */
   .task-list{display:flex;flex-direction:column;gap:1px;}
   .task-item{display:flex;align-items:flex-start;gap:1px;border-radius:var(--r-s);cursor:grab;position:relative;}
-  .task-item:active{cursor:grabbing;} .task-item.ghost{cursor:default;} .task-item.dragging{opacity:.4;}
+  .task-item.ghost{cursor:default;} .task-item.dragging{opacity:.35;}
+  [data-drag]{-webkit-touch-callout:none;}
+  @media (hover:none){ [data-drag] .task-line{-webkit-user-select:none;user-select:none;} }
+  body.is-dragging,body.is-dragging *{cursor:grabbing !important;-webkit-user-select:none;user-select:none;}
+  .drag-ghost{position:fixed;z-index:9999;pointer-events:none;margin:0;background:var(--surface);border-radius:var(--r-s,8px);
+    box-shadow:0 12px 32px rgba(0,0,0,.2),0 0 0 .5px rgba(0,0,0,.06);transform:rotate(-1.5deg) scale(1.03);opacity:.97;}
+  .drag-ghost .task-tools{display:none;}
+  .drag-to{position:absolute;left:8px;top:-24px;font-size:var(--fs-1);font-weight:700;color:#fff;background:var(--accent-fill,var(--class-accent));border-radius:999px;padding:2px 9px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  html[data-theme=dark] .drag-to{color:#16120d;}
   .task-line{flex:1;min-width:0;padding:5px 8px;border-radius:var(--r-s);font-size:var(--u-task);line-height:1.4;cursor:pointer;
     user-select:none;-webkit-user-select:none;touch-action:manipulation;white-space:pre-wrap;word-break:break-word;transition:background .12s,color .12s;}
   .task-line:hover{background:var(--fill-2);}
@@ -1082,7 +1090,7 @@
       <details class="faq" open><summary>업무와 주간 목표</summary><div class="faq-body"><ul>
         <li>왼쪽 <b>동그라미</b>나 글자를 누르면 상태가 바뀝니다. 빈 원(대기) → 반쯤 찬 원(진행 중) → 초록 체크(완료).</li>
         <li>오른쪽 <b>⋯ 버튼</b>에서 글 고치기 · 다음 근무일로 넘기기 · 형광펜 색 · 지우기를 합니다. 글자를 두 번 누르거나 폰에서 길게 눌러도 고칠 수 있어요.</li>
-        <li>PC에서는 업무와 주간 목표를 끌어서 다른 날·다른 주로 옮길 수 있습니다.</li>
+        <li><b>끌어서 옮기기</b>: PC는 업무를 누른 채 다른 날로 끌면 되고, 폰은 업무를 <b>살짝 길게 눌러</b> 들리면 그대로 끌어 옮기세요. 화면 위아래 끝으로 가면 저절로 넘어갑니다. 주간 목표 띠에 놓으면 주간 목표가 되고, 기간 업무는 기간 길이 그대로 옮겨져요. 폰에서 길게 눌렀다 제자리에서 떼면 예전처럼 글 고치기가 됩니다.</li>
         <li>주간 목표는 각 주 맨 위의 띠에 적습니다. 끝내지 못한 목표는 다음 주로 자동으로 넘어가고 빨간 글씨와 "지난주" 표시가 붙어요.</li>
       </ul></div></details>
       <details class="faq"><summary>수업 칸</summary><div class="faq-body"><ul>
@@ -2235,7 +2243,7 @@
       if(!x) continue;
       const ev=x.o.ev, occ=x.o.start, cat=catOf(ev.cat), sst=spanSt(ev,occ);
       const len=Math.max(0,dayDiff(ev.start,ev.end||ev.start))+1, nth=dayDiff(occ,dk)+1;
-      html+=`<div class="task-item span-item st-row-${sst||'none'} ${sst==='done'?'done':''}">
+      html+=`<div class="task-item span-item st-row-${sst||'none'} ${sst==='done'?'done':''}" data-drag="s|${escAttr(ev.id)}|${occ}">
         <span class="span-line task-line st-${sst||'wait'} ${x.head?'h':''} ${x.tail?'t':''}" style="--c:${cat.c};${hlStyle(ev.hl)}"
           data-role="span-st" data-id="${escAttr(ev.id)}" data-occ="${occ}" title="${escAttr((ev.title||'')+` · ${len}일 중 ${nth}일째 · 누르면 상태 바뀜`)}"><span class="pst" data-role="span-st" data-id="${escAttr(ev.id)}" data-occ="${occ}" title="누르면 상태 바뀜"></span><span class="pt">${ev.title?tagify(ev.title):'(제목 없음)'}</span><span class="pn">${nth}/${len}</span></span>
         <span class="task-tools"><button class="more-btn" title="더 보기" aria-label="더 보기" data-role="span-more" data-id="${escAttr(ev.id)}" data-occ="${occ}" data-hl="${ev.hl||''}">${ico('more')}</button></span>
@@ -2253,7 +2261,7 @@
     const rankW=t=>{const st=statusOf(t); return st==='done'?2:(st==='ing'?0:1);};
     const wkOrder=items.map((t,i)=>({t,i})).sort((a,b)=>rankW(a.t)-rankW(b.t));
     const list=wkOrder.map(({t,i})=>`
-      <div class="task-item wk-item st-row-${statusOf(t)||'none'} ${statusOf(t)==='done'?'done':''} ${t.carried?'carried':''} hl-${t.hl||'none'}" draggable="true" data-drag="w|${wk}|${i}">
+      <div class="task-item wk-item st-row-${statusOf(t)||'none'} ${statusOf(t)==='done'?'done':''} ${t.carried?'carried':''} hl-${t.hl||'none'}" data-drag="w|${wk}|${i}">
         ${t.carried?`<span class="carry-tag" title="${t.carried}주 밀림">${t.carried>1?t.carried+'주':'지난주'}</span>`:''}
         ${(editKey===`w|${wk}|${i}`||!(t.text||'').trim())
           ? `<textarea rows="1" class="grow" style="${hlStyle(t.hl)}" data-role="wk-text" data-wk="${wk}" data-idx="${i}" data-editkey="w|${wk}|${i}" placeholder="이번 주 할 일">${esc(t.text)}</textarea>`
@@ -2341,7 +2349,7 @@
     const rank=t=>{const st=statusOf(t); return st==='done'?2:(st==='ing'?0:1);};
     const tasksOrder=data.tasks.map((t,i)=>({t,i})).sort((a,b)=>rank(a.t)-rank(b.t));
     const tasksHTML=tasksOrder.map(({t,i})=>`
-      <div class="task-item st-row-${statusOf(t)||'none'} ${statusOf(t)==='done'?'done':''} hl-${t.hl||'none'}" draggable="true" data-drag="t|${dayKey}|${i}">
+      <div class="task-item st-row-${statusOf(t)||'none'} ${statusOf(t)==='done'?'done':''} hl-${t.hl||'none'}" data-drag="t|${dayKey}|${i}">
         ${(editKey===`t|${dayKey}|${i}`||!(t.text||'').trim())
           ? `<textarea rows="1" class="grow" style="${hlStyle(t.hl)}" data-role="task-text" data-date="${dayKey}" data-idx="${i}" data-editkey="t|${dayKey}|${i}" placeholder="업무">${esc(t.text)}</textarea>`
           : `<div class="task-line st-${statusOf(t)||'wait'}" style="${hlStyle(t.hl)}" data-role="task-cycle" data-date="${dayKey}" data-idx="${i}" data-editkey="t|${dayKey}|${i}" title="누르면 상태 바뀜 · 더 보기는 오른쪽 ⋯ 버튼"><span class="pst" data-role="task-dot" data-date="${dayKey}" data-idx="${i}" title="누르면 상태 바뀜"></span><span class="pt">${tagify(t.text)}</span></div>`}
@@ -2809,74 +2817,139 @@
     if(ta&&ta.dataset&&ta.dataset.editkey&&(e.key==='Escape'||(e.key==='Enter'&&!e.shiftKey))){ e.preventDefault(); ta.blur(); }
   });
 
-  // ---------- 드래그로 항목 옮기기 ----------
-  let dragInfo=null;
-  grid.addEventListener('dragstart',e=>{
-    const item=e.target.closest&&e.target.closest('[data-drag]');
-    if(!item){ return; }
-    dragInfo=item.dataset.drag;
-    try{ e.dataTransfer.setData('text/plain',dragInfo); e.dataTransfer.effectAllowed='move'; }catch(err){}
-    item.classList.add('dragging');
-  });
-  grid.addEventListener('dragend',e=>{
-    dragInfo=null;
-    const d=grid.querySelector('.dragging'); if(d) d.classList.remove('dragging');
-    grid.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));
-  });
-  grid.addEventListener('dragover',e=>{
-    const cell=e.target.closest&&e.target.closest('.week-strip[data-wk], .day-cell[data-date]:not(.sunday):not(.saturday)');
-    if(!cell||!dragInfo) return;
-    e.preventDefault();
-    try{ e.dataTransfer.dropEffect='move'; }catch(err){}
-    if(!cell.classList.contains('drop-hover')){
-      grid.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));
-      cell.classList.add('drop-hover');
+  // ---------- 끌어서 옮기기 (마우스: 누른 채 끌기 · 손가락: 살짝 길게 누른 뒤 끌기) ----------
+  const DROP_SEL='.week-strip[data-wk], .day-cell[data-date]';
+  const WD_KO=['일','월','화','수','목','금','토'];
+  let drag=null, dragRaf=0, swallowUntil=0;
+  function dropAt(x,y,kind){
+    const el=document.elementFromPoint(x,y); if(!el) return null;
+    const c=el.closest&&el.closest(DROP_SEL); if(!c) return null;
+    if(c.classList.contains('week-strip')) return kind==='s'?null:c;          // 기간 업무는 날짜에만
+    if(kind!=='s' && (c.classList.contains('sunday')||c.classList.contains('saturday'))) return null;  // 주말 칸엔 업무란이 없음
+    return c;
+  }
+  function dragLabel(c){
+    if(!c) return '';
+    if(c.classList.contains('week-strip')) return '주간 목표로';
+    const d=new Date(c.dataset.date+'T00:00:00');
+    return `${d.getMonth()+1}/${d.getDate()} ${WD_KO[d.getDay()]}`+(drag&&drag.payload[0]==='s'?'부터':'로');
+  }
+  function startDrag(item,x,y,touch,id){
+    if(!item||!item.dataset.drag||item.querySelector('textarea')) return;
+    drag={item,payload:item.dataset.drag,x0:x,y0:y,x,y,touch,id,lifted:false,origin:item.closest(DROP_SEL),target:null,ghost:null,timer:null};
+    if(touch) drag.timer=setTimeout(()=>{ if(drag&&!drag.lifted) lift(); },380);
+  }
+  function lift(){
+    if(!drag) return;
+    clearTimeout(lpTimer); clearTimeout(cycleTimer); clearTimeout(drag.timer);
+    drag.lifted=true;
+    try{ const sel=window.getSelection&&getSelection(); if(sel) sel.removeAllRanges(); }catch(e){}
+    const r=drag.item.getBoundingClientRect();
+    drag.dx=drag.x0-r.left; drag.dy=drag.y0-r.top;
+    const g=drag.item.cloneNode(true); g.removeAttribute('data-drag'); g.classList.add('drag-ghost'); g.style.width=r.width+'px';
+    const lab=document.createElement('span'); lab.className='drag-to'; g.appendChild(lab);
+    document.body.appendChild(g); drag.ghost=g;
+    drag.item.classList.add('dragging'); document.body.classList.add('is-dragging');
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    dragFrame();
+  }
+  function dragFrame(){
+    if(!drag||!drag.lifted) return;
+    const {x,y}=drag;
+    drag.ghost.style.left=(x-drag.dx)+'px'; drag.ghost.style.top=(y-drag.dy)+'px';
+    const t=dropAt(x,y,drag.payload[0]);
+    if(t!==drag.target){
+      if(drag.target) drag.target.classList.remove('drop-hover');
+      drag.target=t;
+      if(t && t!==drag.origin) t.classList.add('drop-hover');
+      const lab=drag.ghost.querySelector('.drag-to');
+      if(lab){ lab.textContent=(t&&t!==drag.origin)?dragLabel(t):''; lab.style.display=(t&&t!==drag.origin)?'':'none'; }
     }
-  });
-  grid.addEventListener('dragleave',e=>{
-    const cell=e.target.closest&&e.target.closest('.day-cell, .week-strip');
-    if(cell&&!cell.contains(e.relatedTarget)) cell.classList.remove('drop-hover');
-  });
-  grid.addEventListener('drop',e=>{
-    const cell=e.target.closest&&e.target.closest('.week-strip[data-wk], .day-cell[data-date]:not(.sunday):not(.saturday)');
-    if(!cell) return;
-    e.preventDefault();
-    let payload=dragInfo;
-    try{ payload=e.dataTransfer.getData('text/plain')||dragInfo; }catch(err){}
-    if(!payload) return;
+    const edge=70, sp=y<edge?-(edge-y)/3:(y>innerHeight-edge?(y-(innerHeight-edge))/3:0);   // 화면 끝으로 가면 저절로 넘어감
+    if(sp) window.scrollBy(0,Math.round(sp));
+    dragRaf=requestAnimationFrame(dragFrame);
+  }
+  async function endDrag(cancel){
+    const d=drag; drag=null; if(!d) return;
+    clearTimeout(d.timer); cancelAnimationFrame(dragRaf);
+    if(!d.lifted) return;
+    swallowUntil=Date.now()+450;                        // 손을 뗄 때 따라오는 클릭은 무시 (상태가 바뀌지 않게)
+    if(d.ghost) d.ghost.remove();
+    d.item.classList.remove('dragging'); document.body.classList.remove('is-dragging');
+    document.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));
+    if(cancel) return;
+    const t=dropAt(d.x,d.y,d.payload[0]);                  // 손을 뗀 바로 그 자리로 (빨리 놓아도 정확하게)
+    if(!t||t===d.origin){
+      if(d.touch && t===d.origin){ const ek=d.item.querySelector('[data-editkey]'); if(ek) startEdit(ek.dataset.editkey); }   // 제자리에서 떼면 예전처럼 글 고치기
+      return;
+    }
+    try{ await moveItem(d.payload,t,d.origin); }catch(e){ showToast('옮기지 못했어요. 다시 시도해 주세요.'); }
+  }
+  async function moveItem(payload,cell,origin){
     const [kind,src,idxs]=payload.split('|');
-    const idx=+idxs;
     const toWeek=cell.classList.contains('week-strip');
-    const toDate=toWeek?cell.dataset.wk:cell.dataset.date;
-
-    // 원본에서 꺼내기
-    let item=null;
+    const to=toWeek?cell.dataset.wk:cell.dataset.date;
+    if(kind==='s'){                                      // 기간 업무: 기간 길이는 그대로, 시작일만 옮김
+      const ev=(state.calEvents||[]).find(x=>x.id===src); if(!ev||toWeek) return;
+      const from=(origin&&origin.dataset&&origin.dataset.date)||idxs;   // 집어 든 날이 놓은 날로 가도록
+      const off=dayDiff(from,to); if(!off) return;
+      const len=Math.max(0,dayDiff(ev.start,ev.end||ev.start));
+      ev.start=addDays(ev.start,off); ev.end=addDays(ev.start,len);
+      if(ev.until) ev.until=addDays(ev.until,off);
+      if(ev.stm){ const n={}; Object.keys(ev.stm).forEach(k=>{ n[addDays(k,off)]=ev.stm[k]; }); ev.stm=n; }
+      saveCal(); await render();
+      praise((ev.repeat&&ev.repeat!=='none')?'반복 업무 전체를 옮겼어요':`${(()=>{ const d=new Date(ev.start+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()} ${WD_KO[d.getDay()]}`; })()}부터로 옮겼어요`);
+      return;
+    }
+    const i=+idxs; let item=null;
     if(kind==='t'){
-      const arr=ensureDayD(src).tasks;
-      if(idx<0||idx>=arr.length) return;
-      if(!toWeek && src===toDate) return;
-      item=arr.splice(idx,1)[0];
-      scheduleMonthSave(src);
+      if(!toWeek && src===to) return;
+      await ensureMonthLoaded(mkOf(src));
+      const arr=ensureDayD(src).tasks; if(i<0||i>=arr.length) return;
+      item=arr.splice(i,1)[0]; scheduleMonthSave(src);
     } else {
-      const arr=ensureWeek(src);
-      if(idx<0||idx>=arr.length) return;
-      if(toWeek && src===toDate) return;
-      item=arr.splice(idx,1)[0];
-      saveWeekly();
+      if(toWeek && src===to) return;
+      const arr=ensureWeek(src); if(i<0||i>=arr.length) return;
+      item=arr.splice(i,1)[0]; saveWeekly();
     }
     if(!item) return;
-
-    // 대상에 넣기
-    if(toWeek){ ensureWeek(toDate).push(item); saveWeekly(); }
-    else { ensureDayD(toDate).tasks.push(item); scheduleMonthSave(toDate); }
-
-    dragInfo=null;
-    grid.querySelectorAll('.drop-hover').forEach(x=>x.classList.remove('drop-hover'));
+    if(toWeek){ ensureWeek(to).push(item); saveWeekly(); }
+    else { await ensureMonthLoaded(mkOf(to)); ensureDayD(to).tasks.push(item); scheduleMonthSave(to); }
     const dts=[], wks=[];
     if(kind==='t') dts.push(src); else wks.push(src);
-    if(toWeek) wks.push(toDate); else dts.push(toDate);
+    if(toWeek) wks.push(to); else dts.push(to);
     refreshFast(dts,wks);
+  }
+  // 마우스
+  grid.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0) return;
+    if(e.target.closest('.more-btn,.task-tools,textarea,input,select,.stag')) return;
+    startDrag(e.target.closest('[data-drag]'),e.clientX,e.clientY,false,e.pointerId);
   });
+  window.addEventListener('pointermove',e=>{
+    if(!drag||drag.touch||e.pointerId!==drag.id) return;
+    drag.x=e.clientX; drag.y=e.clientY;
+    if(!drag.lifted && Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>6) lift();
+  });
+  window.addEventListener('pointerup',e=>{ if(drag&&!drag.touch) endDrag(false); });
+  // 손가락 (살짝 길게 누르면 집어 들고, 그 전에 움직이면 평소처럼 화면이 넘어감)
+  grid.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1) return;
+    if(e.target.closest('.more-btn,.task-tools,textarea,input,select,.stag')) return;
+    const t=e.touches[0]; startDrag(e.target.closest('[data-drag]'),t.clientX,t.clientY,true,'touch');
+  },{passive:true});
+  window.addEventListener('touchmove',e=>{
+    if(!drag||!drag.touch) return;
+    const t=e.touches[0]; if(!t) return;
+    drag.x=t.clientX; drag.y=t.clientY;
+    if(!drag.lifted){ if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)>10){ clearTimeout(drag.timer); drag=null; } return; }
+    if(e.cancelable) e.preventDefault();                 // 집어 든 동안에는 화면이 같이 움직이지 않게
+  },{passive:false});
+  window.addEventListener('touchend',()=>{ if(drag&&drag.touch) endDrag(false); });
+  window.addEventListener('touchcancel',()=>{ if(drag&&drag.touch) endDrag(true); });
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&drag) endDrag(true); });
+  document.addEventListener('click',e=>{ if(Date.now()<swallowUntil){ e.stopPropagation(); e.preventDefault(); } },true);
+  document.addEventListener('contextmenu',e=>{ if(drag&&drag.touch) e.preventDefault(); },true);
 
   // ---------- 완료했을 때 작은 축하 ----------
   const PRAISE=['Well done!','Nice work!','One down!','Good job!','Keep going!','Crossed off!','So satisfying.','That’s one less.'];
