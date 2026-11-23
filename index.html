@@ -785,6 +785,68 @@
   .skip-notes b{font-weight:600;color:var(--label);margin-right:4px;}
   @media (prefers-reduced-motion: reduce){ .confetti{display:none;} }
 
+
+  /* ───────── 오늘 칸 눈에 띄게 ───────── */
+  .today-tag{display:none;align-items:center;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:var(--fs-2);font-weight:700;letter-spacing:.01em;
+    color:#fff;background:var(--accent-fill,var(--class-accent));white-space:nowrap;align-self:center;}
+  html[data-theme=dark] .today-tag{color:#16120d;}
+  .calendar-grid .day-cell.is-today{box-shadow:inset 0 0 0 2px var(--class-accent);background:color-mix(in srgb,var(--class-accent) 7%,var(--surface));}
+  @media (max-width:760px){
+    .today-tag{display:inline-flex;}
+    .day-cell.is-today .day-head{align-items:center;}
+    .calendar-grid .day-cell.is-today{box-shadow:0 0 0 2.5px var(--class-accent),0 8px 24px color-mix(in srgb,var(--class-accent) 22%,transparent);
+      background:color-mix(in srgb,var(--class-accent) 6%,var(--surface));margin-top:16px;margin-bottom:22px;scroll-margin-top:70px;}
+    .calendar-grid .day-cell.is-today .day-num{font-size:var(--fs-6,22px);min-width:34px;height:34px;}
+  }
+  @media print{ .today-tag{display:none !important;} .calendar-grid .day-cell.is-today{box-shadow:none !important;} }
+
+
+  /* ───────── 세로 화면: 작은 월 달력 · 오늘 강조 ───────── */
+  .mini-cal{display:none;}
+  @media (max-width:760px){
+    .calendar-grid{display:flex;flex-wrap:wrap;align-items:flex-start;}
+    .calendar-grid > *{flex:0 0 100%;min-width:0;}
+    .calendar-grid > .mini-cal{order:-2;display:block;margin:0 0 14px;background:var(--surface);border-radius:var(--r-l);box-shadow:var(--shadow-1);padding:4px 14px 12px;}
+    .mini-hd{display:flex;width:100%;justify-content:space-between;align-items:center;border:none;background:none;padding:10px 0 4px;color:var(--label);}
+    .mini-hd b{font-size:var(--fs-4);font-weight:700;letter-spacing:-.01em;}
+    .mini-hd span{display:flex;align-items:center;gap:7px;font-size:var(--fs-2);color:var(--label-2);}
+    .mchev{display:inline-block;width:7px;height:7px;border-right:2px solid var(--label-3);border-bottom:2px solid var(--label-3);transform:rotate(45deg);margin-bottom:3px;transition:transform .2s;}
+    .mini-cal.open .mchev{transform:rotate(-135deg);margin-bottom:-2px;}
+    .mini-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+    .mchip{border:none;font-size:var(--fs-2);padding:5px 11px;border-radius:999px;background:var(--fill-2);color:var(--label-2);font-weight:500;}
+    .mchip.o{background:color-mix(in srgb,var(--orange) 14%,var(--surface));color:color-mix(in srgb,var(--orange) 72%,var(--label));font-weight:600;}
+    .mini-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin-top:6px;text-align:center;}
+    .mini-grid .mh{font-size:11px;font-weight:600;color:var(--label-3);padding:4px 0 6px;}
+    .mini-c{height:42px;border:none;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--label);font-size:var(--fs-4);font-weight:500;font-variant-numeric:tabular-nums;}
+    .mini-c span{width:30px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;}
+    .mini-c:active{background:var(--fill);}
+    .mini-c.past{color:var(--label-2);}
+    .mini-c.sun{color:color-mix(in srgb,var(--red) 85%,var(--label-3));} .mini-c.sat{color:color-mix(in srgb,var(--blue) 85%,var(--label-3));}
+    .mini-c.off{opacity:.45;}
+    .mini-c.exam span{box-shadow:inset 0 0 0 1.6px var(--purple);border-radius:9px;}
+    .mini-c.on{background:var(--fill-2);}
+    .mini-c.today span{background:var(--accent-fill);color:#fff;font-weight:700;box-shadow:none;border-radius:50%;}
+    html[data-theme=dark] .mini-c.today span{color:#16120d;}
+    .mini-c i{width:5px;height:5px;border-radius:50%;background:transparent;}
+    .mini-c i.o{background:var(--orange);} .mini-c i.g{background:var(--label-3);}
+    .mini-c.drop-hover{background:color-mix(in srgb,var(--class-accent) 18%,var(--surface));box-shadow:inset 0 0 0 2px var(--class-accent);}
+    .mini-legend{display:flex;gap:14px;justify-content:center;margin-top:8px;font-size:11px;color:var(--label-3);}
+    .mini-legend span{display:flex;align-items:center;gap:5px;}
+    .mini-legend i{width:6px;height:6px;border-radius:50%;} .mini-legend i.o{background:var(--orange);} .mini-legend i.g{background:var(--label-3);}
+    .mini-legend i.ex{width:9px;height:9px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--purple);}
+    .calendar-grid > .week-strip.past-week{display:none;}
+    .calendar-grid > .day-cell.is-past{order:-1;}
+    .calendar-grid > .day-cell.is-past:not(.expanded){display:none;}
+    .calendar-grid > .day-cell.is-past.expanded{margin:0 0 12px;}
+    /* 오늘: 더 띄우고 더 눈에 띄게 */
+    .calendar-grid > .day-cell.is-today{margin:26px 0 30px;padding-top:18px;
+      box-shadow:0 0 0 3px var(--class-accent),0 14px 36px color-mix(in srgb,var(--class-accent) 28%,transparent);
+      background:color-mix(in srgb,var(--class-accent) 8%,var(--surface));}
+    .calendar-grid > .week-strip:has(+ .day-cell.is-today),.calendar-grid > .day-cell:has(+ .day-cell.is-today){margin-bottom:0;}
+    .calendar-grid .day-cell.is-today .day-num{font-size:24px;min-width:40px;height:40px;}
+    .calendar-grid .day-cell.is-today .today-tag{font-size:var(--fs-3);padding:4px 12px;}
+  }
+
   /* ───────── 인쇄 ───────── */
   @media print{
     body{padding:6px;background:#fff;}
@@ -1128,7 +1190,7 @@
         <li>위쪽의 수당 버튼을 누르면 이번 달 수당을 볼 수 있고, 보충수업 같은 다른 수당도 더할 수 있어요. 금액은 평소엔 가려져 있습니다.</li>
       </ul></div></details>
       <details class="faq"><summary>폰에서</summary><div class="faq-body"><ul>
-        <li>지난 날은 한 줄로 접혀 있고, 누르면 펼쳐집니다.</li>
+        <li>세로 화면에서는 맨 위 <b>작은 달력</b>에서 지난 날을 엽니다. 접혀 있을 땐 "못 끝낸 날"·"지난 근무일" 칩이 보이고, 펼치면 날짜를 눌러 그날로 가요. 주황 점은 못 끝낸 업무, 보라 테두리는 시험 날이에요. 업무를 끌어서 작은 달력의 날짜에 놓아도 옮겨집니다.</li>
         <li>오른쪽 아래 두 둥근 버튼은 <b>오늘로</b>, <b>맨 위로</b>입니다.</li>
         <li>홈 화면 앱은 한 번 완전히 닫았다가 다시 열어야 새 버전이 적용됩니다.</li>
       </ul></div></details>
@@ -2324,8 +2386,8 @@
     if(wd===0||hol) numCls+=' sun'; else if(wd===6) numCls+=' sat';
 
     if(wd===0){
-      return `<div class="day-cell sunday ${inMonth?'':'other-month'} ${(inMonth&&dk<TODAY_STR)?'is-past':''} ${dk===TODAY_STR?'is-today':''}" data-date="${dk}" ${dk===TODAY_STR?'id="todayCell"':''}>
-        <div class="day-head"><div class="${numCls}">${dayNum}<span class="wd-label">${WD_EN[wd]}</span></div>${hol?`<div class="holiday-name">${hol}</div>`:''}</div>
+      return `<div class="day-cell sunday ${inMonth?'':'other-month'} ${(inMonth&&dk<TODAY_STR)?'is-past':''} ${(inMonth&&dk<TODAY_STR&&state.pastOpen&&state.pastOpen[dk])?'expanded':''} ${dk===TODAY_STR?'is-today':''}" data-date="${dk}" ${dk===TODAY_STR?'id="todayCell"':''}>
+        <div class="day-head"><div class="${numCls}">${dayNum}<span class="wd-label">${WD_EN[wd]}</span></div>${dk===TODAY_STR?`<span class="today-tag">Today · ${WD_EN[wd]}</span>`:''}${hol?`<div class="holiday-name">${hol}</div>`:''}${(dk<TODAY_STR&&state.pastOpen&&state.pastOpen[dk])?`<button class="day-toggle" data-role="day-toggle" data-date="${dk}" aria-label="접기">${ico('chevD')}</button>`:''}</div>
         ${pillsHTML(dk)}
         ${(inMonth&&assess)?`<div class="assess-line">${esc(assess)}</div>`:''}
         ${(inMonth&&ev&&ev.t)?`<div class="event-line">${esc(ev.t)}</div>`:''}
@@ -2336,8 +2398,8 @@
 
     // 토요일 — 업무·수업 없음, 날짜와 일정만
     if(wd===6){
-      return `<div class="day-cell saturday ${dk<TODAY_STR?'is-past':''} ${dk===TODAY_STR?'is-today':''}" data-date="${dk}" ${dk===TODAY_STR?'id="todayCell"':''}>
-        <div class="day-head"><div class="${numCls}">${dayNum}<span class="wd-label">${WD_EN[wd]}</span></div>${hol?`<span class="holiday-name">${hol}</span>`:''}</div>
+      return `<div class="day-cell saturday ${dk<TODAY_STR?'is-past':''} ${(dk<TODAY_STR&&state.pastOpen&&state.pastOpen[dk])?'expanded':''} ${dk===TODAY_STR?'is-today':''}" data-date="${dk}" ${dk===TODAY_STR?'id="todayCell"':''}>
+        <div class="day-head"><div class="${numCls}">${dayNum}<span class="wd-label">${WD_EN[wd]}</span></div>${dk===TODAY_STR?`<span class="today-tag">Today · ${WD_EN[wd]}</span>`:''}${hol?`<span class="holiday-name">${hol}</span>`:''}${(dk<TODAY_STR&&state.pastOpen&&state.pastOpen[dk])?`<button class="day-toggle" data-role="day-toggle" data-date="${dk}" aria-label="접기">${ico('chevD')}</button>`:''}</div>
         ${pillsHTML(dk)}
         ${assess?`<div class="assess-line">${esc(assess)}</div>`:''}
         ${ev&&ev.t?`<div class="event-line">${esc(ev.t)}</div>`:''}
@@ -2468,10 +2530,11 @@
       : !!dayReason;
     const isPast=dk<TODAY_STR, pastOpen=!!(state.pastOpen&&state.pastOpen[dk]);
     const nTask=(data.tasks||[]).filter(t=>(t.text||'').trim()).length;
+    const nOpen=(data.tasks||[]).filter(t=>(t.text||'').trim()&&statusOf(t)!=='done').length;
     const nLesson=periods.filter(p=>!dayAssign[p].reason&&!dayAssign[p].emptied).length;
     const sumTxt=[nLesson?`수업 ${nLesson}`:'',nTask?`업무 ${nTask}`:'',(!nLesson&&!nTask)?(hol||dayReason||'기록 없음'):''].filter(Boolean).join(' · ');
-    return `<div class="day-cell ${isNight(dk)?'night-on':''} ${noClass?'noclass':''} ${assess?'assess-day':''} ${isPast?'is-past':''} ${isPast&&pastOpen?'expanded':''} ${dk===TODAY_STR?'is-today':''}" ${dk===TODAY_STR?'id="todayCell"':''} data-date="${dayKey}">
-      <div class="day-head"><div class="${numCls}">${dayNum}<span class="wd-label">${WD_EN[wd]}</span></div>
+    return `<div class="day-cell ${isNight(dk)?'night-on':''} ${noClass?'noclass':''} ${assess?'assess-day':''} ${isPast?'is-past':''} ${isPast&&pastOpen?'expanded':''} ${isPast&&nOpen?'has-open':''} ${dk===TODAY_STR?'is-today':''}" ${dk===TODAY_STR?'id="todayCell"':''} data-date="${dayKey}">
+      <div class="day-head"><div class="${numCls}">${dayNum}<span class="wd-label">${WD_EN[wd]}</span></div>${dk===TODAY_STR?`<span class="today-tag">Today · ${WD_EN[wd]}</span>`:''}
         ${isPast?`<button class="day-toggle" data-role="day-toggle" data-date="${dk}" aria-label="펼치기/접기"><span class="day-sum">${esc(sumTxt)}</span>${ico(pastOpen?'chevD':'chevR')}</button>`:''}
         <span class="head-right-mini">
           <button class="night-btn ${isNight(dk)?'on':''}" title="야자감독" data-role="night" data-date="${dk}">야자</button>
@@ -2683,6 +2746,54 @@
   }
   const weekOfDs=ds=>fmtDate(weekStartOf(new Date(ds+'T00:00:00')));
   // 바뀐 날짜·주만 다시 그림 (실패하면 전체를 다시 그림)
+
+  // ---------- 세로 화면: 작은 월 달력 (지난 날은 여기서 열기) ----------
+  const MINI_KEY='mp:miniOpen';
+  function miniOpenPref(){ try{ return localStorage.getItem(MINI_KEY)==='1'; }catch(e){ return false; } }
+  function miniMonth(){
+    if(state.viewMode==='week' && state.weekStart){ const d=new Date(state.weekStart+'T00:00:00'); d.setDate(d.getDate()+3); return [d.getFullYear(),d.getMonth()]; }
+    return [state.year,state.month];
+  }
+  function miniCalHTML(){
+    const [Y,M]=miniMonth(), n=daysInMonth(Y,M), first=dateKey(Y,M,1), last=dateKey(Y,M,n);
+    if(first>=TODAY_STR) return '';                                   // 지난 날이 없는 달은 생략
+    const allPast=last<TODAY_STR, open=allPast||miniOpenPref();
+    const info=ds=>{
+      const t=(ensureDayD(ds).tasks||[]).filter(x=>(x.text||'').trim());
+      return {open:t.filter(x=>statusOf(x)!=='done').length, any:t.length};
+    };
+    let html=`<div class="mini-cal ${open?'open':''}" id="miniCal">
+      <button class="mini-hd" data-role="mini-toggle" aria-expanded="${open}"><b>${MON_EN[M]} ${Y}</b><span>${open?'접기':'달력 펼치기'}<i class="mchev"></i></span></button>`;
+    if(!open){
+      const openDays=[]; for(let d=1;d<=n;d++){ const ds=dateKey(Y,M,d); if(ds<TODAY_STR && info(ds).open) openDays.push(ds); }
+      let y=addDays(TODAY_STR,-1); while(y>=first && !isWorkday(y)) y=addDays(y,-1);
+      const yd=(y>=first&&y<TODAY_STR)?new Date(y+'T00:00:00'):null;
+      html+=`<div class="mini-chips">
+        ${openDays.length?`<button class="mchip o" data-role="mini-toggle">● 못 끝낸 날 ${openDays.length}</button>`:''}
+        ${yd?`<button class="mchip" data-role="mini-day" data-date="${y}">지난 근무일 ${yd.getDate()} ${WD_EN[yd.getDay()]}</button>`:''}
+        <button class="mchip" data-role="mini-toggle">지난 날 보기</button></div>`;
+    } else {
+      html+='<div class="mini-grid">'+WD_EN.map(w=>`<div class="mh">${w}</div>`).join('');
+      for(let i=0;i<new Date(Y,M,1).getDay();i++) html+='<div></div>';
+      for(let d=1;d<=n;d++){
+        const ds=dateKey(Y,M,d), dow=new Date(Y,M,d).getDay(), r=dayReasonOf(ds), f=info(ds);
+        const cls=['mini-c',dow===0?'sun sunday':'',dow===6?'sat saturday':'',ds<TODAY_STR?'past':'',ds===TODAY_STR?'today':'',
+          (dow>0&&dow<6&&!isWorkday(ds))?'off':'',(r==='지필평가'||r==='모의고사')?'exam':'',(state.pastOpen&&state.pastOpen[ds])?'on':''].join(' ');
+        const dot=f.open&&ds<TODAY_STR?'o':(f.any?'g':'');
+        html+=`<button class="${cls}" data-role="mini-day" data-date="${ds}" title="${r?esc(r):''}"><span>${d}</span><i class="${dot}"></i></button>`;
+      }
+      html+='</div><div class="mini-legend"><span><i class="o"></i>못 끝낸 업무</span><span><i class="g"></i>업무 있음</span><span><i class="ex"></i>시험</span></div>';
+    }
+    return html+'</div>';
+  }
+  function updateMini(){
+    const el=$id('miniCal'), h=miniCalHTML();
+    if(el){ if(h){ const t=document.createElement('div'); t.innerHTML=h; el.replaceWith(t.firstElementChild); } else el.remove(); }
+  }
+  function goDay(ds){
+    if(ds<TODAY_STR && !(state.pastOpen&&state.pastOpen[ds])){ (state.pastOpen=state.pastOpen||{})[ds]=true; refreshFast([ds],[]); }
+    setTimeout(()=>{ const c=document.querySelector(`.day-cell[data-date="${ds}"]`); if(c&&c.scrollIntoView) c.scrollIntoView({behavior:'smooth',block:'start'}); },60);
+  }
   function refreshFast(dates,weeks){
     try{
       const set=new Set((dates||[]).filter(Boolean)); set.add(TODAY_STR);   // 오늘 칸의 '지난 미완료' 갱신
@@ -2690,6 +2801,7 @@
       set.forEach(ds=>{ if(!refreshDay(ds)) ok=false; });
       (weeks||[]).filter(Boolean).forEach(w=>{ if(!refreshWeek(w)) ok=false; });
       if(!ok){ render(); return; }
+      updateMini();
       growAll();
       scheduleWidget();
     }catch(e){ render(); }
@@ -2753,9 +2865,10 @@
     for(let i=0;i<cells.length;i+=7){
       const c0=cells[i];
       const sun=new Date(c0.y,c0.m,c0.d);
-      html+=`<div class="week-strip" data-wk="${fmtDate(sun)}">${weekGoalHTML(sun)}</div>`;
+      html+=`<div class="week-strip ${addDays(fmtDate(sun),6)<TODAY_STR?'past-week':''}" data-wk="${fmtDate(sun)}">${weekGoalHTML(sun)}</div>`;
       cells.slice(i,i+7).forEach(c=>{ html+=buildCell(c.y,c.m,c.d,c.cur,c.cur?assign:{}); });
     }
+    html=miniCalHTML()+html;
     grid.innerHTML=html;
     // 이번 달 야자감독 요약
     const ym=`${state.year}-${pad2(state.month+1)}`;
@@ -2818,7 +2931,7 @@
   });
 
   // ---------- 끌어서 옮기기 (마우스: 누른 채 끌기 · 손가락: 살짝 길게 누른 뒤 끌기) ----------
-  const DROP_SEL='.week-strip[data-wk], .day-cell[data-date]';
+  const DROP_SEL='.week-strip[data-wk], .day-cell[data-date], .mini-c[data-date]';
   const WD_KO=['일','월','화','수','목','금','토'];
   let drag=null, dragRaf=0, swallowUntil=0;
   function dropAt(x,y,kind){
@@ -2865,7 +2978,8 @@
       const lab=drag.ghost.querySelector('.drag-to');
       if(lab){ lab.textContent=(t&&t!==drag.origin)?dragLabel(t):''; lab.style.display=(t&&t!==drag.origin)?'':'none'; }
     }
-    const edge=70, sp=y<edge?-(edge-y)/3:(y>innerHeight-edge?(y-(innerHeight-edge))/3:0);   // 화면 끝으로 가면 저절로 넘어감
+    if(!drag.moved && Math.hypot(x-drag.x0,y-drag.y0)>40) drag.moved=true;     // 집은 자리에서 조금 움직인 뒤부터
+    const edge=70, sp=!drag.moved?0:(y<edge?-(edge-y)/3:(y>innerHeight-edge?(y-(innerHeight-edge))/3:0));   // 화면 끝으로 가면 저절로 넘어감
     if(sp) window.scrollBy(0,Math.round(sp));
     dragRaf=requestAnimationFrame(dragFrame);
   }
@@ -3114,6 +3228,8 @@
       if(ev && confirm('이 업무를 지울까요?'+(ev.repeat&&ev.repeat!=='none'?' (반복 업무 전체가 지워집니다)':''))){ state.calEvents=state.calEvents.filter(x=>x!==ev); saveCal(); render(); }
     }
     else if(role==='skip-toggle'){ const d=el.dataset.date; (state.skipOpen=state.skipOpen||{})[d]=!state.skipOpen[d]; refreshFast([d],[]); }
+    else if(role==='mini-toggle'){ try{ localStorage.setItem(MINI_KEY,miniOpenPref()?'0':'1'); }catch(e){} updateMini(); }
+    else if(role==='mini-day'){ goDay(el.dataset.date); }
     else if(role==='day-toggle'){ const d=el.dataset.date; (state.pastOpen=state.pastOpen||{})[d]=!state.pastOpen[d]; refreshFast([d],[]); }
     else if(role==='task-edit'){ startEdit(`t|${el.dataset.date}|${el.dataset.idx}`); }
     else if(role==='wk-edit'){ startEdit(`w|${el.dataset.wk}|${el.dataset.idx}`); }
