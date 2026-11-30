@@ -419,7 +419,7 @@
   .slot-block:not(.slot-empty) .slot-select{font-weight:600;}
   .slot-note{width:100%;margin-top:3px;border:none;border-radius:var(--r-s);background:var(--surface);padding:5px 9px;font-size:var(--u-input);box-shadow:inset 0 0 0 .5px var(--sep);}
   .slot-note:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--class-accent);}
-  .extra-row{display:flex;gap:4px;align-items:center;margin-top:4px;}
+  .extra-row{display:flex;gap:4px;align-items:center;margin-top:4px;order:200;}
   .extra-row input[type=text]{border:none;background:var(--surface);border-radius:var(--r-s);padding:4px 8px;font-size:var(--fs-2);box-shadow:inset 0 0 0 .5px var(--sep);}
   .extra-row .e-label{width:34%;font-weight:600;color:var(--class-accent);}
   .extra-row .e-text{flex:1;min-width:0;}
@@ -558,6 +558,16 @@
   .sr-kind{flex:none;width:52px;font-size:var(--fs-2);color:var(--label-2);}
   .sr-text{flex:1;min-width:0;font-size:var(--fs-3);line-height:1.5;word-break:break-word;}
   .sr-empty{color:var(--label-3);font-size:var(--fs-3);padding:16px 2px;}
+  .sr-years{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px;}
+  .sr-yr{border:none;background:var(--fill-2);color:var(--label-2);font-size:var(--fs-2);padding:5px 11px;border-radius:999px;cursor:pointer;}
+  .sr-yr.on{background:var(--label);color:var(--bg);font-weight:600;}
+  .sr-yh{font-size:var(--fs-1);font-weight:700;letter-spacing:.06em;color:var(--label-3);margin:12px 12px 2px;}
+  .arch-bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;background:var(--label);color:var(--bg);font-size:var(--fs-2);padding:9px 14px;}
+  .arch-bar span{opacity:.75;}
+  .arch-bar a{color:var(--bg);font-weight:600;text-decoration:underline;}
+  body.archive-mode .head{top:38px;}
+  @media (min-width:1200px){ body.archive-mode .today-side{top:calc(var(--head-h,64px) + 48px);} }
+  .add-pair .add-mini{white-space:nowrap;}
   #searchInput{width:100%;border:none;background:var(--fill);border-radius:var(--r-m);padding:11px 14px;font-size:var(--fs-4);}
 
   /* 아이디어 메모 */
@@ -1240,7 +1250,7 @@
 <div class="modal-overlay" id="searchOverlay">
   <div class="modal" style="width:min(640px,94vw)">
     <div class="modal-head"><h2>검색</h2><button class="modal-close" id="searchClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <input type="text" id="searchInput" placeholder="업무·메모·학사일정 찾기 · @이름은 학생 기록"
+    <input type="text" id="searchInput" placeholder="지난 학년도까지 업무·메모·학사일정 찾기 · @이름은 학생 기록"
       style="width:100%;font-family:inherit;color:var(--ink)">
     <div id="searchResult" class="search-result"></div>
   </div>
@@ -1454,7 +1464,7 @@
         <li>오른쪽 <b>"수업" 드롭다운</b>에서 결손 사유(교체·수행평가·학교행사·모의고사·지필평가 등)를 고르면 진도가 알아서 뒤로 밀립니다.</li>
         <li>그날 수업이 전부 같은 이유로 쉬면 <b>한 줄로 합쳐서</b> 보여줍니다. 눌러서 펼치면 교시별로 고칠 수 있어요.</li>
         <li>수업 칸에 마우스를 올리면 나타나는 <b>"첫"</b>은 그 차시를 가장 먼저 하는 반(수업 준비용), <b>"끝"</b>은 그 반의 진도 마지막 차시를 표시합니다. 끝 뒤의 수업은 회색 자습이 돼요.</li>
-        <li>왼쪽 동그라미를 누르면 수업 완료로 표시되고 아래로 내려갑니다. <b>+ 보강 추가</b>로 빈 교시에 수업을 넣을 수 있어요.</li>
+        <li>왼쪽 동그라미를 누르면 수업 완료로 표시되고 아래로 내려갑니다. <b>+ 보강</b>으로 빈 교시에 수업을 넣을 수 있어요.</li>
         <li>수업 내용을 달력에서 직접 고친 칸에는 작은 되돌리기 아이콘이 붙고, 누르면 진도 목록대로 돌아갑니다.</li>
       </ul></div></details>
       <details class="faq"><summary>여러 날에 걸친 업무 (예: 세특 작성)</summary><div class="faq-body"><ul>
@@ -1481,6 +1491,8 @@
       <details class="faq"><summary>수업 교환 · 옮기기</summary><div class="faq-body"><ul>
         <li>수업 칸을 <b>끌어서 다른 날에 놓으면</b>(폰은 살짝 길게 누른 뒤 끌기) 교환 창이 열립니다. 수업 칸의 <b>⇄</b> 단추를 눌러 날짜를 골라도 돼요. (폰은 교시 표시를 누르면 ⇄가 나와요.)</li>
         <li>빈 교시를 고르면 <b>옮기기</b>(원래 자리는 빈 시간), 수업이 있는 교시를 고르면 두 수업을 <b>맞바꾸기</b>합니다. 진도는 바뀐 날짜 순서대로 다시 계산돼요.</li>
+        <li><b>지난 학년도 보기:</b> 설정 → 새 학년도 시작으로 보관한 학년도는 '보관한 학년도'에서 <b>열어 보기</b>를 누르면 새 탭에서 그해 모습 그대로(시간표·진도 포함) 볼 수 있어요. 읽기 전용이라 고쳐도 저장되지 않습니다.</li>
+        <li><b>검색</b>(돋보기)은 지난 학년도 기록까지 찾아요. 최근 것부터 학년도별로 묶어 보여 주고, 위의 학년도 단추로 한 해만 골라 볼 수 있어요.</li>
         <li>학사일정이 바뀌어 그날만 교시가 달라지면(예: 3·4교시 동아리, 5·6교시 행사) Classes 옆 <b>시간표</b>를 누르세요. 교시마다 동아리·창체·행사·자습·직원회의를 고르거나 직접 쓰면 됩니다. 수업이 있던 교시는 그 사유로 <b>쉼</b> 표시가 되고 진도는 다음 수업으로 넘어가요.</li>
         <li>두 칸에 "교환 ↔ 11/30 월 2교시"처럼 메모가 남고, 알림의 <b>되돌리기</b>로 바로 취소할 수 있어요.</li>
       </ul></div></details>
@@ -1650,7 +1662,23 @@
     setInterval(()=>{ if(offKeys().length) flushOffline(); },30000);
   }catch(e){}
 
-  const STORE=(function(){
+  const YEAR_MIN=2025;
+  const ARCH_Y=(function(){ try{ const m=(location.hash||'').match(/archive=(\d{4})/); return m?m[1]:null; }catch(e){ return null; } })();
+  function archiveStore(real,y){
+    let B=null;
+    async function bundle(){ if(B) return B; const r=await real.get('archive:'+y); B=JSON.parse(r.value); return B; }
+    function pick(b,k){
+      if(k==='cfg:base') return b.base; if(k==='cfg:curriculum') return b.curriculum; if(k==='cfg:events') return b.events; if(k==='cfg:marks') return b.marks;
+      if(k==='config') return b.config; if(k==='weekly') return b.weekly; if(k==='ideas') return b.ideas; if(k==='calEvents') return b.calEvents;
+      if(/^month:/.test(k)) return (b.months||{})[k];
+      return undefined;
+    }
+    return { mode:'archive',
+      async get(k){ if(k==='archives') return real.get(k); const v=pick(await bundle(),k); if(v===undefined||v===null) throw new Error('not found'); return {key:k,value:JSON.stringify(v)}; },
+      async set(k,v){ return {key:k,value:v}; },          // 보관본은 읽기만
+      async delete(k){ return {key:k,deleted:false}; } };
+  }
+  const STORE=(function(s){ return ARCH_Y?archiveStore(s,ARCH_Y):s; })((function(){
     if(SPACE){
       return {
         mode:'server',
@@ -1702,7 +1730,7 @@
       async set(k,v){ localStorage.setItem('mp:'+k,v); return {key:k,value:v}; },
       async delete(k){ localStorage.removeItem('mp:'+k); return {key:k,deleted:true}; }
     };
-  })();
+  })());
 
   const HOLIDAYS={
     "2026-01-01":"신정","2026-02-16":"설날 연휴","2026-02-17":"설날","2026-02-18":"설날 연휴",
@@ -2766,7 +2794,7 @@
     const fullClassHTML= hol ? '' : periods.map(p=>{
       const a=dayAssign[p];
       if(a.emptied){
-        return `<div class="class-block empty-slot">
+        return `<div class="class-block empty-slot" style="order:${p}">
           <div class="class-row">
             <span class="seq-badge period-badge">${p}교시</span>
             ${classSelectHTML(dk,p,'__empty__',true)}
@@ -2782,7 +2810,7 @@
         ? `<select class="period-pick" data-role="move-period" data-key="${dk}|${p}" title="교시 변경">${
             emptyPeriodsFor(dk,p).map(n=>`<option value="${n}" ${n===p?'selected':''}>${n}교시</option>`).join('')}</select>`
         : `<span class="seq-badge period-badge">${p}교시</span>`;
-      return `<div data-drag="c|${dk}|${p}" class="class-block ${a.reason?'skipped':''} ${(a.first&&!a.reason)?'first-lesson':''} ${a.isExtra?'extra-class':''} ${a.last?'last-lesson':''} ${(a.over||a.afterEnd)?'over-lesson':''} ${isDone?'lesson-done':''}" title="${a.seq?a.seq+'차시':''}">
+      return `<div data-drag="c|${dk}|${p}" style="order:${isDone?100+p:p}" class="class-block ${a.reason?'skipped':''} ${(a.first&&!a.reason)?'first-lesson':''} ${a.isExtra?'extra-class':''} ${a.last?'last-lesson':''} ${(a.over||a.afterEnd)?'over-lesson':''} ${isDone?'lesson-done':''}" title="${a.seq?a.seq+'차시':''}">
         <div class="class-row">
           <input type="checkbox" class="done-chk" title="수업 완료" data-role="lesson-done" data-key="${escAttr(key)}" ${isDone?'checked':''}>
           ${periodCtl}
@@ -2810,7 +2838,7 @@
     const groupOpen = !!(state.skipOpen&&state.skipOpen[dk]);
     let classHTML=fullClassHTML;
     if(groupable && !groupOpen){
-      classHTML=`<div class="class-block skipped skip-group">
+      classHTML=`<div class="class-block skipped skip-group" style="order:${Math.min(...periods)}">
         <button class="skip-head" data-role="skip-toggle" data-date="${dk}" aria-expanded="false">
           <span class="skip-reason">${esc(sameReason)}</span>
           <span class="skip-count">수업 ${periods.length}개 쉼</span>
@@ -2843,7 +2871,9 @@
       const cur=(manual==='__none__')?'':(manual||auto[p]||slotDefault[p]||'');
       const opts=[['','없음']].concat(slotDefs[p].map(o=>[o,o]));
       const note=state.slotNotes[key]||'';
-      return `<div class="class-block slot-block ${cur?'':'slot-empty'}">
+      const clash=(dayAssign[p]&&!dayAssign[p].emptied)||(`${dk}|${p}` in state.dateSlots);
+      if(!cur && clash) return '';
+      return `<div class="class-block slot-block ${cur?'':'slot-empty'}" style="order:${p}">
         <div class="class-row"><span class="seq-badge" style="width:44px">${p}교시</span>
         ${lzSel('slot-select',`data-role="pick" data-key="${escAttr(key)}" data-auto="${escAttr(auto[p]||slotDefault[p]||'')}"`,opts,cur)}</div>
         ${cur?`<input type="text" class="slot-note" data-role="slotnote" data-key="${escAttr(key)}" value="${escAttr(note)}" placeholder="무엇을 할지">`:''}
@@ -2852,7 +2882,7 @@
 
     const dsHTML= hol ? '' : Object.keys(state.dateSlots).filter(k=>k.startsWith(dk+'|')).sort((a,b)=>+a.split('|')[1]-+b.split('|')[1]).map(k=>{
       const per=k.split('|')[1];
-      return `<div class="class-block slot-block">
+      return `<div class="class-block slot-block" style="order:${+per}">
         <div class="class-row"><span class="seq-badge" style="width:44px">${per}교시</span>
         <input type="text" class="slot-select" data-role="dateslot" data-key="${escAttr(k)}" value="${escAttr(state.dateSlots[k])}"></div>
       </div>`;
@@ -2961,7 +2991,7 @@
           <span class="task-tools"><button class="more-btn" title="더 보기" aria-label="더 보기" data-role="auto-more" data-key="${escAttr(a.key)}">${ico('more')}</button></span>
         </div>`).join('')}${tasksHTML}</div>
       <hr class="divider">
-      <div class="section-label"><span class="sl-t">${ico('book')}Classes</span> <span class="add-pair"><button class="add-mini plan-mini" data-role="tt-open" data-date="${dk}" title="이날만 교시별 일정 바꾸기 (동아리·행사 등)">시간표</button><button class="add-mini" data-role="class-add" data-date="${dk}">+ 보강 추가</button></span></div>
+      <div class="section-label"><span class="sl-t">${ico('book')}Classes</span> <span class="add-pair"><button class="add-mini plan-mini" data-role="tt-open" data-date="${dk}" title="이날만 교시별 일정 바꾸기 (동아리·행사 등)">시간표</button><button class="add-mini" data-role="class-add" data-date="${dk}" title="빈 교시에 보강 수업 넣기">+ 보강</button></span></div>
       <div class="class-rows">${classHTML}${dsHTML}${slotHTML}${extraHTML}</div>
     </div>`;
   }
@@ -4734,9 +4764,11 @@
   // ---------- 검색 ----------
   const searchOverlay=$id('searchOverlay');
   let searchCache=null, searchTimer=null;
+  const schoolYearOf=ds=>{ if(!ds||!/^\d{4}-\d{2}/.test(ds)) return ''; const y=+ds.slice(0,4), m=+ds.slice(5,7); return String(m>=3?y:y-1); };
+  let searchYear='';
   async function buildSearchIndex(){
     const rows=[];
-    for(let y=2026;y<=2028;y++){
+    for(let y=YEAR_MIN;y<=new Date().getFullYear()+1;y++){
       for(let m=0;m<12;m++){
         const mk=monthKey(y,m);
         const M=(loadedMonths[mk]?state.months[mk]:await getJSON(mk,null));
@@ -4778,16 +4810,23 @@
     box.innerHTML='<div class="sr-empty">찾는 중…</div>';
     if(!searchCache) searchCache=await buildSearchIndex();
     const low=q.toLowerCase();
-    const hits=searchCache.filter(r=>(r.text||'').toLowerCase().indexOf(low)>=0).slice(0,80);
+    const all=searchCache.filter(r=>(r.text||'').toLowerCase().indexOf(low)>=0)
+      .sort((a,b)=>(b.ds||'').localeCompare(a.ds||''));
+    const yrs=[...new Set(all.map(r=>schoolYearOf(r.ds)).filter(Boolean))];
+    if(searchYear&&!yrs.includes(searchYear)) searchYear='';
+    const hits=all.filter(r=>!searchYear||schoolYearOf(r.ds)===searchYear).slice(0,150);
+    const yrBar=yrs.length>1?`<div class="sr-years"><button class="sr-yr ${searchYear?'':'on'}" data-yr="">전체 ${all.length}</button>${yrs.map(y=>`<button class="sr-yr ${searchYear===y?'on':''}" data-yr="${y}">${y}학년도 ${all.filter(r=>schoolYearOf(r.ds)===y).length}</button>`).join('')}</div>`:'';
     // 학생 이름표(@이름)가 걸리면 맨 위에 '학생 기록 모아보기'
     const nm=q.replace(/^@/,''), names=new Set();
     if(nm.length>=1) searchCache.forEach(r=>(r.text||'').replace(TAG_RE,(m,n)=>{ if(n.indexOf(nm)===0) names.add(n); return m; }));
     const stuRows=[...names].slice(0,6).map(n=>`<button class="sr-stu" data-stu="${escAttr(n)}">${ico('users')}<span><b>@${esc(n)}</b> 학생 기록 모아보기</span></button>`).join('');
     if(!hits.length && !stuRows){ box.innerHTML='<div class="sr-empty">결과가 없습니다.</div>'; return; }
-    box.innerHTML=stuRows+hits.map((r,i)=>`<div class="sr-row" data-go="${i}">
+    let lastY=null;
+    box.innerHTML=yrBar+stuRows+hits.map((r,i)=>{ const y=schoolYearOf(r.ds); const head=(y&&y!==lastY&&!searchYear&&yrs.length>1)?`<div class="sr-yh">${y}학년도</div>`:''; lastY=y||lastY; return head+`<div class="sr-row" data-go="${i}">
       <span class="sr-date">${r.ds?r.ds.slice(2).replace(/-/g,'.'):'—'}</span>
       <span class="sr-kind">${esc(r.kind)}</span>
-      <span class="sr-text">${esc(r.text)}</span></div>`).join('');
+      <span class="sr-text">${esc(r.text)}</span></div>`; }).join('');
+    box.querySelectorAll('[data-yr]').forEach(el=>el.onclick=()=>{ searchYear=el.dataset.yr; runSearch(); });
     box.querySelectorAll('[data-stu]').forEach(el=>el.onclick=()=>{ searchOverlay.classList.remove('open'); openStudents(el.dataset.stu); });
     box.querySelectorAll('[data-go]').forEach(el=>el.onclick=async()=>{
       const r=hits[+el.dataset.go];
@@ -5513,6 +5552,7 @@
     const list=await getJSON('archives',[]);
     if(!list.length){ box.innerHTML='<span class="curr-hint">아직 보관한 학년도가 없습니다.</span>'; return; }
     box.innerHTML=list.slice().reverse().map(y=>`<div class="snap-row"><span>${y}학년도</span>
+      <a class="copy-btn" href="${location.pathname}${location.search}#archive=${y}" target="_blank" rel="noopener">열어 보기</a>
       <button class="copy-btn" data-arch="${y}">백업 파일로 받기</button></div>`).join('');
     box.querySelectorAll('[data-arch]').forEach(b=>b.onclick=async()=>{
       const y=b.dataset.arch;
@@ -5577,7 +5617,7 @@
       if(chk.ok){ hint.textContent='그 비밀단어는 이미 쓰이고 있어요. 다른 걸로 정해주세요.'; btn.disabled=false; return; }
 
       const keys=['cfg:base','cfg:curriculum','cfg:events','cfg:marks','weekly','ideas','calEvents','snaps','archives','config','widget'];
-      for(let y=2025;y<=2028;y++) for(let m=0;m<12;m++) keys.push(monthKey(y,m));
+      for(let y=YEAR_MIN;y<=new Date().getFullYear()+1;y++) for(let m=0;m<12;m++) keys.push(monthKey(y,m));
       const snaps=await getJSON('snaps',[]); snaps.forEach(d=>keys.push('snap:'+d));
       const arch=await getJSON('archives',[]); arch.forEach(y=>keys.push('archive:'+y));
 
@@ -5688,7 +5728,7 @@
     // 현재 달을 먼저 확정 저장
     await new Promise(r=>{ flushMonthSave(); setTimeout(r,400); });
     const keys=[];
-    for(let y=2025;y<=2028;y++) for(let m=0;m<12;m++) keys.push(monthKey(y,m));
+    for(let y=YEAR_MIN;y<=new Date().getFullYear()+1;y++) for(let m=0;m<12;m++) keys.push(monthKey(y,m));
     const vals=await Promise.all(keys.map(k=>getJSON(k,null)));
     keys.forEach((k,i)=>{ const v=vals[i]; if(v && Object.keys(v).length) bundle.months[k]=v; });
     return bundle;
@@ -5743,12 +5783,25 @@
   (async function(){
     const sb=$id('storeBadge');
     if(sb){
-      if(STORE.mode==='server'){ sb.textContent='공유 저장 · '+SPACE; sb.className='store-badge server'; }
+      if(STORE.mode==='archive'){ sb.textContent=''; }
+      else if(STORE.mode==='server'){ sb.textContent='공유 저장 · '+SPACE; sb.className='store-badge server'; }
       else if(STORE.mode==='claude'){ sb.textContent='Claude 저장'; }
       else { sb.textContent='이 브라우저에만 저장'; }
     }
     // 지난번 화면이 기기에 있으면 그걸 먼저 보여주고, 서버 내용은 뒤에서 확인
     const fast=(STORE.mode==='server') && cacheGet('cfg:base')!=null;
+    if(STORE.mode==='archive'){
+      try{ await loadAll(); }catch(e){ alert(ARCH_Y+'학년도 보관본을 찾지 못했습니다.'); }
+      document.body.classList.add('archive-mode');
+      const bar=document.createElement('div'); bar.className='arch-bar';
+      bar.innerHTML=`<b>${ARCH_Y}학년도 보관본</b><span>읽기 전용 · 여기서 고친 내용은 저장되지 않아요</span><a href="${location.pathname}${location.search}">지금 학년도로 돌아가기</a>`;
+      document.body.insertBefore(bar,document.body.firstChild);
+      document.title=ARCH_Y+'학년도 보관본 · '+document.title;
+      const st=sortedTerms()[0]; const d0=st?new Date(st.start+'T00:00:00'):new Date(+ARCH_Y,2,2);
+      state.year=d0.getFullYear(); state.month=d0.getMonth(); state.weekStart=fmtDate(weekStartOf(d0));
+      $id('viewMonth').classList.toggle('active',state.viewMode!=='week'); $id('viewWeek').classList.toggle('active',state.viewMode==='week');
+      await render(); return;
+    }
     if(fast){
       bootCacheOnly=true;
       try{ await loadAll(); } finally{ bootCacheOnly=false; }
