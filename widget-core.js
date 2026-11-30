@@ -158,20 +158,23 @@ function drawCal() {
   if (!all.length) { txt(w, "플래너를 한 번 열어주세요", 12, SUB); return; }
   const DW = nW >= 4 ? [0,1,2,3,4,5,6] : [1,2,3,4,5];
   const cols = DW.length, weeks = all.length / 7;
-  const FS = nW >= 4 ? 9 : nW === 3 ? 10.5 : 11.5, LH = FS + 5, NS = nW >= 4 ? 11.5 : nW === 3 ? 13 : 15;
-  const wrap = nW <= 3 ? 2 : 1;                                   // 넓은 칸은 두 줄까지
-  w.setPadding(8, 4, 4, 4);
-  const top = w.addStack(); top.addSpacer();
-  const f = all[0], l = all[all.length - 1];
-  txt(top, f.m === l.m ? `${f.m}월` : `${f.m}월 – ${l.m}월`, 15, INK, true); top.addSpacer(6); txt(top, l.date.slice(0, 4), 12, SUB); top.addSpacer();
-  w.addSpacer(4);
+  const small = fam === "medium";                                 // 중간 크기: 제목 줄 없이 칸을 최대한 크게
+  const FS = small ? 10 : nW >= 4 ? 9 : nW === 3 ? 10.5 : 11.5, LH = FS + (small ? 4 : 5), NS = small ? 12 : nW >= 4 ? 11.5 : nW === 3 ? 13 : 15;
+  const wrap = (!small && nW <= 3) ? 2 : 1;                       // 넓은 칸은 두 줄까지
+  w.setPadding(small ? 6 : 8, 4, 4, 4);
+  if (!small) {
+    const top = w.addStack(); top.addSpacer();
+    const f = all[0], l = all[all.length - 1];
+    txt(top, f.m === l.m ? `${f.m}월` : `${f.m}월 – ${l.m}월`, 15, INK, true); top.addSpacer(6); txt(top, l.date.slice(0, 4), 12, SUB); top.addSpacer();
+    w.addSpacer(4);
+  }
   const cw = (WW - 8) / cols;
   const wd = w.addStack();
   DW.forEach(i => { const c = wd.addStack(); c.size = new Size(cw, 14); c.addSpacer(); txt(c, "일월화수목금토"[i], 10, i == 0 ? SUN : i == 6 ? SAT : SUB); c.addSpacer(); });
   w.addSpacer(2);
   const sep = w.addStack(); sep.size = new Size(WW - 8, 1); sep.backgroundColor = LINE;
-  const ch = (WH - 8 - 4 - 22 - 4 - 16 - 2 - 1) / weeks;
-  const cap = Math.max(1, Math.floor((ch - NS - 9) / (LH + 1)));          // 칸에 들어가는 줄 수
+  const ch = (WH - (small ? 6 : 8) - 4 - (small ? 0 : 26) - 16 - 2 - 1) / weeks;
+  const cap = Math.max(1, Math.floor((ch - NS - (small ? 6 : 9)) / (LH + 1)));          // 칸에 들어가는 줄 수
   const cpl = Math.max(2, Math.floor((cw - 10) / FS));                   // 한 줄에 들어가는 글자 수(대략)
   for (let r = 0; r < weeks; r++) {
     const row = w.addStack();
@@ -180,7 +183,7 @@ function drawCal() {
       const cell = row.addStack(); cell.layoutVertically(); cell.size = new Size(cw, ch); cell.setPadding(2, 0, 0, 0);
       if (isT) cell.backgroundColor = TINT;
       const op = past ? 0.4 : 1;
-      const n = cell.addStack(); n.centerAlignContent(); n.setPadding(0, 3, 0, 3); n.size = new Size(cw, NS + 5);
+      const n = cell.addStack(); n.centerAlignContent(); n.setPadding(0, 3, 0, 3); n.size = new Size(cw, NS + (small ? 3 : 5));
       if (x.d === 1 || (r === 0 && c === 0)) { const m = txt(n, `${x.m}월`, 8.5, SUB); m.textOpacity = op; }
       n.addSpacer();
       if (x.night) { const dot = n.addStack(); dot.size = new Size(5, 5); dot.cornerRadius = 2.5; dot.backgroundColor = ACC; n.addSpacer(2); }
