@@ -85,6 +85,10 @@
 
   /* ───────── 상단 ───────── */
   .head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 20px;margin:0 0 20px;}
+  @media (min-width:761px){
+    .head{position:sticky;top:0;z-index:30;background:var(--bg);margin:0 -8px 14px;padding:10px 8px;box-shadow:0 1px 0 var(--sep);}
+    .day-cell,.week-strip{scroll-margin-top:calc(var(--head-h,64px) + 12px);}
+  }
   .head-left{display:flex;align-items:center;gap:10px;min-width:0;}
   .month-title{font-family:var(--font-display);font-size:31px;font-weight:700;letter-spacing:-.03em;line-height:1.1;white-space:nowrap;margin:0 4px 0 2px;}
   .nav-btn{width:32px;height:32px;border:none;border-radius:50%;background:var(--fill);color:var(--label-2);display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .15s,color .15s;}
@@ -290,6 +294,20 @@
   .xchg-sum b{color:var(--label);}
   .xchg-note{display:flex;gap:8px;align-items:center;font-size:var(--fs-2);color:var(--label-2);margin:4px 6px 0;}
   .evt-pillbtn:disabled{opacity:.4;}
+  .tt-date{font-size:var(--fs-3);color:var(--label-2);margin:0 6px 10px;}
+  .tt-rows{display:flex;flex-direction:column;gap:8px;}
+  .tt-row{background:var(--surface);border-radius:var(--r-m);padding:10px 12px;box-shadow:var(--shadow-1);border:1.5px solid transparent;}
+  .tt-row.changed{border-color:color-mix(in srgb,var(--class-accent) 55%,transparent);}
+  .tt-h{display:flex;gap:10px;align-items:baseline;margin-bottom:7px;}
+  .tt-h b{font-size:var(--fs-3);min-width:42px;}
+  .tt-h span{font-size:var(--fs-2);color:var(--label-2);}
+  .tt-qs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .tt-q{border:none;background:var(--fill-2);color:var(--label);font-size:var(--fs-2);padding:5px 11px;border-radius:999px;cursor:pointer;}
+  .tt-q.on{background:var(--class-accent);color:#fff;font-weight:600;}
+  .tt-in{flex:1;min-width:90px;border:none;border-bottom:1px solid var(--sep);background:transparent;font-size:var(--fs-2);padding:5px 2px;color:var(--label);}
+  .tt-in:focus{outline:none;border-bottom-color:var(--class-accent);}
+  .tt-help{font-size:var(--fs-2);color:var(--label-2);margin:12px 6px 0;line-height:1.6;}
+  html.sk-minimal .tt-row{box-shadow:inset 0 0 0 1px var(--sep);}
   .add-pair{display:inline-flex;gap:2px;margin-left:auto;}
   .plan-mini{opacity:.75;}
   .plan-card{padding:8px 14px;}
@@ -962,9 +980,15 @@
     .wrap{max-width:1900px;}
     .main-area{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start;}
     .cal-area{min-width:0;}
-    .today-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding:2px 4px 16px 2px;scrollbar-width:thin;}
+    .today-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--head-h,64px) + 10px);max-height:calc(100vh - var(--head-h,64px) - 20px);overflow-y:auto;padding:2px 4px 16px 2px;scrollbar-width:thin;}
     .side-mini,.side-card{background:var(--surface);border-radius:var(--r-l);box-shadow:var(--shadow-1);padding:12px 14px;}
-    .sm-hd b{font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;}
+    .sm-hd{display:flex;align-items:center;gap:4px;}
+    .sm-hd b{font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;min-width:0;}
+    .sm-hd b:first-of-type{order:1;margin-right:auto;}
+    .sm-nav{order:3;width:28px;height:28px;border:none;background:transparent;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--label-2);cursor:pointer;}
+    .sm-nav:hover{background:var(--fill);color:var(--label);}
+    .sm-nav .i{width:15px;height:15px;}
+    .sm-today{order:2;border:none;background:var(--fill-2);color:var(--label-2);font-size:var(--fs-1);font-weight:600;border-radius:999px;padding:3px 9px;cursor:pointer;}
     .sm-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:6px;}
     .sm-grid .mh{font-size:10px;font-weight:600;color:var(--label-3);padding-bottom:3px;}
     .today-side .mini-c{height:34px;border:none;background:none;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--label);font-size:var(--fs-3);font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer;}
@@ -1457,6 +1481,7 @@
       <details class="faq"><summary>수업 교환 · 옮기기</summary><div class="faq-body"><ul>
         <li>수업 칸을 <b>끌어서 다른 날에 놓으면</b>(폰은 살짝 길게 누른 뒤 끌기) 교환 창이 열립니다. 수업 칸의 <b>⇄</b> 단추를 눌러 날짜를 골라도 돼요. (폰은 교시 표시를 누르면 ⇄가 나와요.)</li>
         <li>빈 교시를 고르면 <b>옮기기</b>(원래 자리는 빈 시간), 수업이 있는 교시를 고르면 두 수업을 <b>맞바꾸기</b>합니다. 진도는 바뀐 날짜 순서대로 다시 계산돼요.</li>
+        <li>학사일정이 바뀌어 그날만 교시가 달라지면(예: 3·4교시 동아리, 5·6교시 행사) Classes 옆 <b>시간표</b>를 누르세요. 교시마다 동아리·창체·행사·자습·직원회의를 고르거나 직접 쓰면 됩니다. 수업이 있던 교시는 그 사유로 <b>쉼</b> 표시가 되고 진도는 다음 수업으로 넘어가요.</li>
         <li>두 칸에 "교환 ↔ 11/30 월 2교시"처럼 메모가 남고, 알림의 <b>되돌리기</b>로 바로 취소할 수 있어요.</li>
       </ul></div></details>
       <details class="faq"><summary>반복 업무 · 매주 야자</summary><div class="faq-body"><ul>
@@ -2141,7 +2166,7 @@
       if(B.ttVersions) state.ttVersions=B.ttVersions;
       if(B.draftDays!=null) state.draftDays=B.draftDays;
       if(B.font) state.font=B.font;
-      if(B.skin) state.skin=B.skin;
+      if(B.skin) state.skin=(B.skin==='mono')?'minimal':B.skin;   // 잠깐 썼던 모노 → 미니멀
       if(!B.skinV2){ state.skin='minimal'; state.skinV2=true; setTimeout(()=>{ try{ saveBase(); }catch(e){} },800); }   // 새 미니멀 디자인으로 한 번 바꿈 (설정에서 되돌릴 수 있음)
       if(B.appearance) state.appearance=B.appearance;
       if(B.prep) state.prep=B.prep;
@@ -2666,8 +2691,9 @@
     sel.dataset.lzDone='1';
   }
   function reasonSelectHTML(key,current,dayReason){
-    const list=REASONS.slice();
+    const list=REASONS.slice(); if(!list.includes('동아리')) list.splice(3,0,'동아리');
     if(dayReason && !list.includes(dayReason)) list.unshift(dayReason);
+    if(current && current!=='__none__' && !list.includes(current)) list.unshift(current);
     const opts=[['','수업']].concat(list.map(r=>[r,r]));
     return lzSel(`reason-select ${current?'on':''}`,`data-role="reason" data-key="${escAttr(key)}" data-dayreason="${escAttr(dayReason)}"`,opts,current||'');
   }
@@ -2805,7 +2831,8 @@
       slotDefs[sl.period]=(sl.options||[]).slice();
       slotDefault[sl.period]=sl.def||'';
     });
-    Object.keys(auto).forEach(p=>{ if(!slotDefs[p]) slotDefs[p]=['창체','동아리','직원회의']; });
+    Object.keys(auto).forEach(p=>{ if(!slotDefs[p]) slotDefs[p]=['창체','동아리','행사','직원회의']; });
+    Object.keys(slotDefs).forEach(p=>{ const m=state.picks[`${dk}|slot|${p}`]; if(m&&m!=='__none__'&&slotDefs[p].indexOf(m)===-1) slotDefs[p].push(m); if(slotDefs[p].indexOf('행사')===-1) slotDefs[p].push('행사'); });
     Object.keys(slotDefs).forEach(p=>{
       const lbl=auto[p];
       if(lbl && slotDefs[p].indexOf(lbl)===-1) slotDefs[p].unshift(lbl);
@@ -2934,7 +2961,7 @@
           <span class="task-tools"><button class="more-btn" title="더 보기" aria-label="더 보기" data-role="auto-more" data-key="${escAttr(a.key)}">${ico('more')}</button></span>
         </div>`).join('')}${tasksHTML}</div>
       <hr class="divider">
-      <div class="section-label"><span class="sl-t">${ico('book')}Classes</span> <button class="add-mini" data-role="class-add" data-date="${dk}">+ 보강 추가</button></div>
+      <div class="section-label"><span class="sl-t">${ico('book')}Classes</span> <span class="add-pair"><button class="add-mini plan-mini" data-role="tt-open" data-date="${dk}" title="이날만 교시별 일정 바꾸기 (동아리·행사 등)">시간표</button><button class="add-mini" data-role="class-add" data-date="${dk}">+ 보강 추가</button></span></div>
       <div class="class-rows">${classHTML}${dsHTML}${slotHTML}${extraHTML}</div>
     </div>`;
   }
@@ -3572,14 +3599,107 @@
     });
   }
 
+  // ---------- 이날 시간표 바꾸기 (학사일정 변동: 3·4교시 동아리, 5·6교시 행사 …) ----------
+  const TT_QUICK=['동아리','창체','행사','자습','직원회의'];
+  let ttDay=null;
+  function ttRowsOf(ds){
+    const assign=simulateUpTo(ds)[ds]||{};
+    const wdName=WD_KEYS[new Date(ds+'T00:00:00').getDay()];
+    const slotP={}; (state.slots||[]).filter(sl=>sl.day===wdName).forEach(sl=>{ slotP[sl.period]=sl; });
+    const auto=autoSlotsFor(ds);
+    Object.keys(auto).forEach(p=>{ if(!slotP[p]) slotP[p]={period:+p,options:[]}; });
+    const dayReason=dayReasonOf(ds);
+    let max=state.periodsCount||7;
+    Object.keys(slotP).concat(Object.keys(assign)).forEach(p=>{ max=Math.max(max,+p); });
+    const rows=[];
+    for(let p=1;p<=max;p++){
+      const a=assign[p];
+      if(a && !a.emptied){
+        const key=`${ds}|${a.className}|${p}`, raw=state.skips[key];
+        const own=(raw&&raw!=='__none__')?raw:'';
+        rows.push({p,kind:'class',cls:a.className,key,dayReason,cur:own||(raw==='__none__'?'':dayReason)||''});
+      } else if(slotP[p]){
+        const key=`${ds}|slot|${p}`, m=state.picks[key], sl=slotP[p];
+        const base=auto[p]||sl.def||'';
+        rows.push({p,kind:'slot',key,base,cur:(m==='__none__')?'__none__':(m||'')});
+      } else {
+        const key=`${ds}|${p}`;
+        rows.push({p,kind:'free',key,emptiedCls:a&&a.emptied?a.baseClass:'',cur:state.dateSlots[key]||''});
+      }
+    }
+    return rows;
+  }
+  function openTtDay(ds){
+    ttDay={ds,rows:ttRowsOf(ds)};
+    ttDay.rows.forEach(r=>{ r.v=r.cur; });
+    let ov=document.getElementById('ttOverlay');
+    if(!ov){
+      ov=document.createElement('div'); ov.className='modal-overlay'; ov.id='ttOverlay';
+      ov.innerHTML=`<div class="modal evt-sheet tt-sheet">
+        <div class="evt-top"><button class="evt-pillbtn" data-x="cancel">취소</button><div class="evt-title">이날 시간표</div><button class="evt-pillbtn primary" data-x="ok">저장</button></div>
+        <div class="tt-date"></div>
+        <div class="tt-rows"></div>
+        <div class="tt-help">수업이 있는 교시를 바꾸면 그 수업은 <b>쉼</b>으로 표시되고 진도는 다음 수업으로 넘어가요.</div>
+      </div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener('pointerdown',e=>{ ov._down=e.target; });
+      ov.addEventListener('click',e=>{
+        if(e.target===ov&&ov._down===ov){ closeTtDay(); return; }
+        const b=e.target.closest('[data-x]'); if(!b) return;
+        if(b.dataset.x==='cancel') closeTtDay();
+        else if(b.dataset.x==='ok') applyTtDay();
+        else if(b.dataset.x==='q'){ const r=ttDay.rows[+b.dataset.i]; r.v=b.dataset.v; drawTtDay(); }
+      });
+      ov.addEventListener('input',e=>{ const t=e.target; if(!t.classList.contains('tt-in')) return; const r=ttDay.rows[+t.dataset.i]; r.v=t.value.trim(); t.closest('.tt-row').querySelectorAll('.tt-q').forEach(q=>q.classList.toggle('on',q.dataset.v===r.v)); });
+    }
+    drawTtDay(); ov.classList.add('open');
+  }
+  function closeTtDay(){ const ov=document.getElementById('ttOverlay'); if(ov) ov.classList.remove('open'); ttDay=null; }
+  function drawTtDay(){
+    const ov=document.getElementById('ttOverlay'); if(!ov||!ttDay) return;
+    ov.querySelector('.tt-date').textContent=`${mdw(ttDay.ds)}${dayReasonOf(ttDay.ds)?' · '+dayReasonOf(ttDay.ds):''}`;
+    ov.querySelector('.tt-rows').innerHTML=ttDay.rows.map((r,i)=>{
+      const orig= r.kind==='class'?`${shortName(r.cls)} 수업`:(r.kind==='slot'?(r.base||'고정 일정 없음'):(r.emptiedCls?`빈 시간 (${shortName(r.emptiedCls)} 옮김)`:'빈 시간'));
+      const keep= r.kind==='class'?'수업':(r.kind==='slot'?(r.base||'없음'):'비움');
+      const chips=[['',keep]].concat(TT_QUICK.filter(q=>q!==r.base).map(q=>[q,q]));
+      if(r.kind==='slot'&&r.base) chips.push(['__none__','없음']);
+      const typed=(r.v&&r.v!=='__none__'&&!chips.some(c=>c[0]===r.v))?r.v:'';
+      return `<div class="tt-row ${r.v?'changed':''}"><div class="tt-h"><b>${r.p}교시</b><span>${esc(orig)}</span></div>
+        <div class="tt-qs">${chips.map(c=>`<button class="tt-q ${(r.v||'')===c[0]?'on':''}" data-x="q" data-i="${i}" data-v="${escAttr(c[0])}">${esc(c[1])}</button>`).join('')}
+        <input class="tt-in" data-i="${i}" placeholder="직접 쓰기" value="${escAttr(typed)}"></div></div>`;
+    }).join('');
+  }
+  async function applyTtDay(){
+    if(!ttDay) return;
+    const {ds,rows}=ttDay;
+    const snap=JSON.stringify({skips:state.skips,picks:state.picks,dateSlots:state.dateSlots});
+    rows.forEach(r=>{
+      const v=r.v||'';
+      if(r.kind==='class'){
+        if(v) state.skips[r.key]=v;
+        else if(r.dayReason) state.skips[r.key]='__none__';
+        else delete state.skips[r.key];
+      } else if(r.kind==='slot'){
+        if(v) state.picks[r.key]=v; else delete state.picks[r.key];
+      } else {
+        if(v&&v!=='__none__') state.dateSlots[r.key]=v; else delete state.dateSlots[r.key];
+      }
+    });
+    saveMarks(); closeTtDay(); await render();
+    const c=document.querySelector(`.day-cell[data-date="${ds}"]`); if(c){ c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }
+    undoToast(`${mdw(ds)} 시간표를 바꿨어요`,async()=>{ const o=JSON.parse(snap); state.skips=o.skips; state.picks=o.picks; state.dateSlots=o.dateSlots; saveMarks(); await render(); });
+  }
+
 
   // ---------- 넓은 화면: 왼쪽 오늘 사이드바 ----------
   const sideMQ=window.matchMedia?matchMedia('(min-width:1200px)'):{matches:false,addEventListener(){}};
   let sideRaf=0;
   function scheduleSide(){ cancelAnimationFrame(sideRaf); sideRaf=requestAnimationFrame(()=>{ renderSide().catch(()=>{}); }); }
+  let sideMOff=0;                                       // 작은 달력: 이번 달에서 몇 달 떨어진 달을 보는지
+  function sideMiniYM(){ const t=new Date(TODAY_STR+'T00:00:00'); const x=new Date(t.getFullYear(),t.getMonth()+sideMOff,1); return [x.getFullYear(),x.getMonth()]; }
   function sideMiniHTML(){
-    const t=new Date(TODAY_STR+'T00:00:00'), Y=t.getFullYear(), M=t.getMonth(), n=daysInMonth(Y,M);
-    let h=`<div class="side-mini"><div class="sm-hd"><b>${MON_EN[M]} ${Y}</b></div><div class="sm-grid">`+WD_EN.map(w=>`<div class="mh">${w[0]}</div>`).join('');
+    const [Y,M]=sideMiniYM(), n=daysInMonth(Y,M);
+    let h=`<div class="side-mini"><div class="sm-hd"><button class="sm-nav" data-role="side-mprev" aria-label="이전 달">${ico('chevL')}</button><b>${MON_EN[M]} ${Y}</b><button class="sm-nav" data-role="side-mnext" aria-label="다음 달">${ico('chevR')}</button>${sideMOff?`<button class="sm-today" data-role="side-mtoday">Today</button>`:''}</div><div class="sm-grid">`+WD_EN.map(w=>`<div class="mh">${w[0]}</div>`).join('');
     for(let i=0;i<new Date(Y,M,1).getDay();i++) h+='<div></div>';
     for(let d=1;d<=n;d++){
       const ds=dateKey(Y,M,d), dow=new Date(Y,M,d).getDay(), r=dayReasonOf(ds);
@@ -3595,6 +3715,7 @@
     if(!sideMQ.matches){ if(box.innerHTML) box.innerHTML=''; return; }
     const T=TODAY_STR, d=new Date(T+'T00:00:00');
     await ensureMonthLoaded(mkOf(T));
+    { const [y,m]=sideMiniYM(); await ensureMonthLoaded(mkOf(dateKey(y,m,1))); }
     const sum=await daySummary(T);
     const q=quoteOf(T), dd=ddayHTML(T), ev=state.events[T];
     // 업무: 기간 업무 · 자동 업무 · 그날 업무
@@ -3639,11 +3760,16 @@
       const el=e.target.closest('[data-role]'); if(!el) return;
       const r=el.dataset.role;
       if(r==='side-day') return sideGo(el.dataset.date);
+      if(r==='side-mprev'||r==='side-mnext'){ sideMOff+=(r==='side-mnext'?1:-1); return scheduleSide(); }
+      if(r==='side-mtoday'){ sideMOff=0; return scheduleSide(); }
       if(r==='side-goto') return sideGo(el.dataset.date);
       if(r==='side-add') return sideGo(TODAY_STR,true);
       handleGridClick({target:e.target,detail:1});
     });
     try{ sideMQ.addEventListener('change',scheduleSide); }catch(e){}
+    // 고정된 머리줄 높이 → 사이드바·칸 스크롤 위치에 씀
+    try{ const hd=document.querySelector('.head'); const set=()=>document.documentElement.style.setProperty('--head-h',hd.offsetHeight+'px');
+      set(); if(window.ResizeObserver) new ResizeObserver(set).observe(hd); }catch(e){}
   })();
 
   // ---------- 끌어서 옮기기 (마우스: 누른 채 끌기 · 손가락: 살짝 길게 누른 뒤 끌기) ----------
@@ -3894,6 +4020,7 @@
     const el=(e.target.closest&&e.target.closest('[data-role]'))||e.target, role=el.dataset&&el.dataset.role;
     if(role==='stag'){ openStudents(el.dataset.name); return; }
     if(!role && matchMedia('(hover:none)').matches){ const pb=e.target.closest&&e.target.closest('.period-badge'); if(pb){ const cb=pb.closest('.class-block'); if(cb) cb.classList.toggle('marks-on'); return; } }
+    if(role==='tt-open'){ openTtDay(el.dataset.date); return; }
     if(role==='plan-open'){ openPlan(el.dataset.date); return; }
     if(role==='xchg-open'){ openXchg(el.dataset.date,+el.dataset.p); return; }
     if(role==='task-add'){ const arr=ensureDayD(el.dataset.date).tasks; arr.push({text:'',done:false}); scheduleMonthSave(el.dataset.date); startEdit(`t|${el.dataset.date}|${arr.length-1}`); }
