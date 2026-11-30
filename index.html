@@ -5443,8 +5443,7 @@
   // ---------- 아이폰 위젯용 오늘 요약 ----------
   let widgetLast='', widgetTimer=null;
   const idle=(fn,ms)=>{ try{ if(window.requestIdleCallback) return requestIdleCallback(fn,{timeout:ms}); }catch(e){} return setTimeout(fn,ms); };
-  function scheduleWidget(){ /* 아이폰 위젯은 쓰지 않아 저장하지 않음 (다시 쓰려면 아래 줄을 살리면 됨) */ }
-  // function scheduleWidget(){ clearTimeout(widgetTimer); widgetTimer=setTimeout(()=>idle(updateWidget,6000),2500); }
+  function scheduleWidget(){ clearTimeout(widgetTimer); widgetTimer=setTimeout(()=>idle(updateWidget,6000),2500); }   // 아이폰 위젯(Scriptable)용 오늘 요약 저장
   async function daySummary(ds){
     const d=new Date(ds+'T00:00:00'), wd=d.getDay();
     const hol=HOLIDAYS[ds]||'';
@@ -5490,7 +5489,32 @@
         .map(t=>({text:t.text,st:statusOf(t),carried:t.carried||0}));
       let accent='#C96442';
       try{ accent=getComputedStyle(document.documentElement).getPropertyValue('--class-accent').trim()||accent; }catch(e){}
-      const data={today:await daySummary(today), next:await daySummary(nd), weekly, accent};
+      // 이번 주 월~금 (주말이면 다음 주) 한 줄 요약 — 큰 위젯용
+      const t0=new Date(today+'T00:00:00'), dw=t0.getDay();
+      const mon=(dw===6)?addDays(today,2):(dw===0)?addDays(today,1):addDays(today,1-dw);
+      const week=[];
+      for(let i=0;i<5;i++){
+        const ds=addDays(mon,i), S=await daySummary(ds), dd=new Date(ds+'T00:00:00');
+        const sch=(S.schedule||[]).slice().sort((a,b)=>a.p-b.p);
+        week.push({date:ds, wd:WD_KO[dd.getDay()], d:dd.getDate(), holiday:S.holiday||'',
+          cls:sch.filter(x=>x.type==='class'&&!x.empty&&!x.reason).map(x=>x.cls),
+          off:sch.filter(x=>x.type==='class'&&(x.reason)).map(x=>x.reason).filter((v,j,a)=>a.indexOf(v)===j),
+          slots:sch.filter(x=>x.type==='slot').map(x=>x.label),
+          ev:(S.events||[]).slice(0,2), night:(typeof isNight==='function'&&isNight(ds))?1:0,
+          open:(S.tasks||[]).filter(t=>t.st!=='done').length,
+          first:(S.tasks||[]).filter(t=>t.st!=='done').map(t=>t.text)[0]||''});
+      }
+      // 4주 달력 (이번 주 일요일부터 28일) — 큰 위젯 '달력형'용
+      const g0=addDays(today,-t0.getDay()), grid=[];
+      for(let i=0;i<28;i++){
+        const ds=addDays(g0,i); await ensureMonthLoaded(mkOf(ds));
+        const dd=new Date(ds+'T00:00:00'), ev=state.events[ds], r=dayReasonOf(ds);
+        const spans=occurrencesIn(ds,ds).map(o=>({t:o.ev.title||'(업무)',s:o.start===ds||dd.getDay()===0?1:0,e:o.end===ds||dd.getDay()===6?1:0,done:spanSt(o.ev,o.start)==='done'?1:0}));
+        const tk=draftTasksFor(ds).map(a=>({t:a.text,st:a.st})).concat((ensureDayD(ds).tasks||[]).filter(t=>(t.text||'').trim()).map(t=>({t:t.text,st:statusOf(t)})));
+        grid.push({date:ds,d:dd.getDate(),m:dd.getMonth()+1,holiday:HOLIDAYS[ds]||'',ev:(ev&&ev.t)?ev.t:'',exam:(r==='지필평가'||r==='모의고사')?1:0,
+          night:(typeof isNight==='function'&&isNight(ds))?1:0,spans,tasks:tk.filter(x=>x.st!=='done').slice(0,3).map(x=>x.t),done:tk.filter(x=>x.st==='done').length});
+      }
+      const data={today:await daySummary(today), next:await daySummary(nd), weekly, week, grid, accent};
       const json=JSON.stringify(data);
       if(json===widgetLast) return;          // 바뀐 게 없으면 저장 안 함
       widgetLast=json;
