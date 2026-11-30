@@ -198,11 +198,12 @@ function drawCal() {
       (x.tasks || []).forEach(t => items.push({ k: "tk", t: t.replace(/^@/, "") }));
       // 줄 수 계산: 막대는 1줄, 나머지는 길면 2줄
       const linesOf = it => it.k === "bar" ? 1 : Math.min(wrap, Math.ceil((it.t.length + (it.k === "tk" ? 1 : 0)) / cpl));
-      let used = 0, shown = 0;
-      for (const it of items) { const n2 = linesOf(it); if (used + n2 > cap) break; used += n2; shown++; }
-      if (shown < items.length && shown > 0 && used + 1 > cap) { used -= linesOf(items[shown - 1]); shown--; }
-      items.slice(0, shown).forEach(it => {
-        const nl = linesOf(it);
+      // 칸에 맞춰 줄 수를 나눔: 남은 줄이 모자라면 한 줄로 줄여서라도 보여 줌 (+N만 보이는 일 없게)
+      const plan = []; let used = 0;
+      for (const it of items) { const left = cap - used; if (left < 1) break; const nl = Math.min(linesOf(it), left); plan.push([it, nl]); used += nl; }
+      if (plan.length < items.length && plan.length > 1 && used >= cap) { const last = plan.pop(); used -= last[1]; }
+      const shown = plan.length;
+      plan.forEach(([it, nl]) => {
         const s = cell.addStack(); s.size = new Size(cw, it.k === "bar" ? LH : LH * nl - (nl > 1 ? 3 : 0)); s.centerAlignContent();
         if (it.k === "bar") {
           s.backgroundColor = ACC; s.setPadding(0, (it.s.s || c === 0) ? 3 : 0, 0, 0);
