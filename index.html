@@ -5506,7 +5506,7 @@
       }
       // 4주 달력 (이번 주 일요일부터 28일) — 큰 위젯 '달력형'용
       const g0=addDays(today,-t0.getDay()), grid=[];
-      for(let i=0;i<28;i++){
+      for(let i=0;i<35;i++){                  // 5주치: 플래너를 며칠 안 열어도 위젯이 이번 주부터 그릴 수 있게
         const ds=addDays(g0,i); await ensureMonthLoaded(mkOf(ds));
         const dd=new Date(ds+'T00:00:00'), ev=state.events[ds], r=dayReasonOf(ds);
         const spans=occurrencesIn(ds,ds).map(o=>({t:o.ev.title||'(업무)',s:o.start===ds||dd.getDay()===0?1:0,e:o.end===ds||dd.getDay()===6?1:0,done:spanSt(o.ev,o.start)==='done'?1:0}));
@@ -5514,7 +5514,10 @@
         grid.push({date:ds,d:dd.getDate(),m:dd.getMonth()+1,holiday:HOLIDAYS[ds]||'',ev:(ev&&ev.t)?ev.t:'',exam:(r==='지필평가'||r==='모의고사')?1:0,
           night:(typeof isNight==='function'&&isNight(ds))?1:0,spans,tasks:tk.filter(x=>x.st!=='done').slice(0,3).map(x=>x.t),done:tk.filter(x=>x.st==='done').length});
       }
-      const data={today:await daySummary(today), next:await daySummary(nd), weekly, week, grid, accent};
+      // 이번 주 월요일부터 2주치 하루 요약 — 위젯이 폰 날짜로 '오늘'을 골라 쓰도록
+      const days={}, m0=addDays(today,1-(dw===0?7:dw));
+      for(let i=0;i<14;i++){ const ds=addDays(m0,i); const S=await daySummary(ds); S.night=(typeof isNight==='function'&&isNight(ds))?1:0; days[ds]=S; }
+      const data={today:await daySummary(today), next:await daySummary(nd), weekly, week, grid, days, accent, saved:today};
       const json=JSON.stringify(data);
       if(json===widgetLast) return;          // 바뀐 게 없으면 저장 안 함
       widgetLast=json;
