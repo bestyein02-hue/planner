@@ -51,13 +51,29 @@ function txt(stack, s, size, color, bold, lines) {
   t.textColor = color; t.lineLimit = lines || 1;
   return t;
 }
-const today = data && data.today ? data.today.date : "";
+// '오늘'은 폰 시계 기준 (플래너를 며칠 안 열어도 오늘 칸이 제대로 옮겨 감)
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addD = (ds, n) => { const d = new Date(ds + "T00:00:00"); d.setDate(d.getDate() + n); return ymd(d); };
+const NOW = new Date(), today = ymd(NOW), DOW = NOW.getDay();
+const DAYS = (data && data.days) || {};
+const WK_KO = "일월화수목금토";
+// 폰 날짜에 맞는 하루 요약 고르기 (없으면 예전 방식)
+function dayFor(ds) {
+  if (DAYS[ds]) return DAYS[ds];
+  if (data.today && data.today.date === ds) return data.today;
+  if (data.next && data.next.date === ds) return data.next;
+  return null;
+}
+function nextWork(ds) { for (let i = 1; i <= 7; i++) { const x = addD(ds, i), w = new Date(x + "T00:00:00").getDay(); if (w > 0 && w < 6) return x; } return addD(ds, 1); }
 
 // ───────── 오늘 ─────────
 function drawToday() {
   w.setPadding(12, 14, 12, 14);
-  const useNext = new Date().getHours() >= 17 && data.next;
-  const day = useNext ? data.next : data.today;
+  const isWkend = DOW === 0 || DOW === 6;
+  const useNext = NOW.getHours() >= 17 || isWkend;
+  const want = useNext ? nextWork(today) : today;
+  let day = dayFor(want);
+  if (!day) { day = useNext && data.next ? data.next : data.today; }   // 오래된 저장본이면 있는 걸로
   const head = w.addStack(); head.centerAlignContent();
   txt(head, day.label, fam === "small" ? 14 : 15, ACC, true);
   if (useNext) { head.addSpacer(6); txt(head, "다음 날", 10, SUB); }
@@ -101,7 +117,18 @@ function drawToday() {
 // ───────── 주간 ─────────
 function weekRange(W) { const a = W[0], b = W[4]; return `${+a.date.slice(5,7)}/${a.d} – ${+b.date.slice(5,7)}/${b.d}`; }
 function drawWeek() {
-  const W = data.week || [];
+  // 이번 주 월~금 (주말이면 다음 주)을 폰 날짜로 계산
+  const mon = DOW === 6 ? addD(today, 2) : DOW === 0 ? addD(today, 1) : addD(today, 1 - DOW);
+  let W = [];
+  for (let i = 0; i < 5; i++) {
+    const ds = addD(mon, i), S = DAYS[ds]; if (!S) { W = []; break; }
+    const sch = (S.schedule || []).slice().sort((a, b) => a.p - b.p), open = (S.tasks || []).filter(t => t.st !== "done");
+    W.push({ date: ds, wd: WK_KO[new Date(ds + "T00:00:00").getDay()], d: +ds.slice(8), holiday: S.holiday || "",
+      cls: sch.filter(x => x.type === "class" && !x.empty && !x.reason).map(x => x.cls),
+      off: sch.filter(x => x.type === "class" && x.reason).map(x => x.reason).filter((v, j, a) => a.indexOf(v) === j),
+      ev: (S.events || []).slice(0, 2), night: S.night || 0, open: open.length, first: open[0] ? open[0].text : "" });
+  }
+  if (!W.length) W = data.week || [];
   if (!W.length) { txt(w, "플래너를 한 번 열어주세요", 12, SUB); return; }
   w.setPadding(12, 12, 10, 12);
   const hd = w.addStack(); hd.bottomAlignContent();
@@ -154,10 +181,13 @@ function drawWeek() {
 function drawCal() {
   // 2·3주는 월~금만 (칸이 넓어져 글자가 더 보임), 4주는 일~토
   const nW = fam === "medium" ? 2 : (+WK || 3);
-  const all = (data.grid || []).slice(0, nW * 7);
+  const GR = data.grid || [], sun = addD(today, -DOW);
+  let g0 = GR.findIndex(x => x.date === sun); if (g0 < 0) g0 = 0;          // 이번 주 일요일부터
+  const all = GR.slice(g0, g0 + nW * 7);
   if (!all.length) { txt(w, "플래너를 한 번 열어주세요", 12, SUB); return; }
   const DW = nW >= 4 ? [0,1,2,3,4,5,6] : [1,2,3,4,5];
-  const cols = DW.length, weeks = all.length / 7;
+  const cols = DW.length, weeks = Math.floor(all.length / 7);
+  if (!weeks) { txt(w, "플래너를 한 번 열어주세요", 12, SUB); return; }
   const small = fam === "medium";                                 // 중간 크기: 제목 줄 없이 칸을 최대한 크게
   const FS = small ? 10 : nW >= 4 ? 9 : nW === 3 ? 10.5 : 11.5, LH = FS + (small ? 4 : 5), NS = small ? 12 : nW >= 4 ? 11.5 : nW === 3 ? 13 : 15;
   const wrap = (!small && nW <= 3) ? 2 : 1;                       // 넓은 칸은 두 줄까지
